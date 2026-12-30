@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KALID · Inmortal</title>
+<style>
+  :root{
+    --bg:#0b0d12; --panel:#131722; --panel2:#1a2030; --line:#2a3348;
+    --txt:#e8ecf5; --muted:#8b97b0; --accent:#6ee7b7; --accent2:#7dd3fc;
+    --danger:#f87171;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  body{
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(1200px 600px at 20% -10%, #16233a 0%, var(--bg) 55%);
+    color:var(--txt); min-height:100vh; line-height:1.5;
+  }
+  header{
+    display:flex; justify-content:space-between; align-items:center;
+    padding:18px 24px; border-bottom:1px solid var(--line);
+    background:rgba(11,13,18,.75); backdrop-filter:blur(10px);
+    position:sticky; top:0; z-index:10;
+  }
+  .logo{font-weight:800; letter-spacing:.35em; font-size:20px}
+  .logo span{color:var(--accent)}
+  .tagline{font-size:12px; color:var(--muted); letter-spacing:.15em; text-transform:uppercase}
+  .headerRight{display:flex; align-items:center; gap:10px}
+  main{max-width:900px; margin:0 auto; padding:28px 18px 80px}
+  .card{
+    background:linear-gradient(180deg, var(--panel), var(--panel2));
+    border:1px solid var(--line); border-radius:16px; padding:22px;
+    box-shadow:0 10px 30px rgba(0,0,0,.35);
+  }
+  h1{font-size:22px; margin-bottom:6px}
+  h2{font-size:15px; color:var(--muted); font-weight:600; letter-spacing:.08em; text-transform:uppercase; margin-bottom:14px}
+  p.sub{color:var(--muted); font-size:14px; margin-bottom:18px}
+  .row{display:flex; gap:10px; flex-wrap:wrap}
+  input, textarea, select, button{font-family:inherit; font-size:15px}
+  input, textarea, select{
+    width:100%; background:#0d1119; color:var(--txt);
+    border:1px solid var(--line); border-radius:10px; padding:12px 14px; outline:none;
+  }
+  input:focus, textarea:focus, select:focus{border-color:var(--accent)}
+  textarea{resize:vertical; min-height:90px}
+  button{
+    cursor:pointer; border:none; border-radius:10px; padding:12px 18px;
+    background:linear-gradient(135deg, var(--accent), var(--accent2));
+    color:#06231a; font-weight:700; transition:.15s transform,.15s filter;
+  }
+  button:hover{filter:brightness(1.08)} button:active{transform:scale(.98)}
+  button.ghost{background:transparent; border:1px solid var(--line); color:var(--txt)}
+  button.danger{background:transparent; border:1px solid var(--danger); color:var(--danger)}
+  .hidden{display:none !important}
+  .identity{
+    display:flex; align-items:center; gap:14px; padding:14px;
+    background:#0d1119; border:1px solid var(--line); border-radius:12px; margin-bottom:16px;
+  }
+  .avatar{
+    width:52px; height:52px; border-radius:50%; display:grid; place-items:center;
+    font-size:26px; background:radial-gradient(circle at 30% 30%, #2b3a57, #101725);
+    border:1px solid var(--line); flex-shrink:0;
+  }
+  .identity .name{font-weight:700}
+  .identity .meta{font-size:12px; color:var(--muted)}
+  .msg{
+    background:#0d1119; border:1px solid var(--line); border-radius:12px;
+    padding:14px; margin-bottom:12px; animation:fade .25s ease;
+  }
+  @keyframes fade{from{opacity:0; transform:translateY(6px)}to{opacity:1; transform:none}}
+  .msg-head{display:flex; align-items:center; gap:10px; margin-bottom:8px}
+  .msg-avatar{
+    width:34px; height:34px; border-radius:50%; display:grid; place-items:center;
+    font-size:18px; background:#16203a; border:1px solid var(--line); flex-shrink:0;
+  }
+  .msg-name{font-weight:700; font-size:14px}
+  .msg-time{font-size:11px; color:var(--muted); margin-left:auto}
+  .msg-body{white-space:pre-wrap; word-break:break-word; font-size:15px}
+  .msg-foot{margin-top:10px; display:flex; gap:8px; align-items:center}
+  .mini{background:transparent; border:1px solid var(--line); color:var(--muted); padding:6px 10px; border-radius:8px; font-size:12px}
+  .mini:hover{color:var(--txt); border-color:var(--accent)}
+  .counter{font-size:12px; color:var(--muted); text-align:right; margin-top:6px}
+  .empty{text-align:center; color:var(--muted); padding:40px 10px; font-size:14px}
+  .banner{
+    font-size:12px; color:var(--muted); background:#0d1119; border:1px dashed var(--line);
+    border-radius:10px; padding:10px 14px; margin-bottom:18px;
+  }
+  .toolbar{display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; gap:10px; flex-wrap:wrap}
+  .pill{font-size:12px; color:var(--muted); border:1px solid var(--line); padding:5px 10px; border-radius:999px; cursor:pointer}
+  .pill.alert{border-color:var(--accent); color:var(--accent)}
+  .badge{
+    display:inline-flex; align-items:center; justify-content:center;
+    min-width:18px; height:18px; padding:0 5px; border-radius:999px;
+    background:var(--danger); color:#1a0505; font-size:11px; font-weight:800; margin-left:6px;
+  }
+  .overlay{
+    position:fixed; inset:0; background:rgba(5,7,12,.7); backdrop-filter:blur(4px);
+    display:flex; align-items:center; justify-content:center; z-index:50; padding:18px;
+  }
+  .modal{
+    width:100%; max-width:480px; max-height:80vh; overflow:auto;
+    background:linear-gradient(180deg, var(--panel), var(--panel2));
+    border:1px solid var(--line); border-radius:16px; padding:20px;
+  }
+  .modal h3{font-size:16px; margin-bottom:4px}
+  .modal .to{font-size:12px; color:var(--muted); margin-bottom:14px}
+  .dm{
+    background:#0d1119; border:1px solid var(--line); border-radius:12px;
+    padding:12px; margin-bottom:10px;
+  }
+  .dm.unread{border-color:var(--accent)}
+  .dm-head{display:flex; align-items:center; gap:8px; margin-bottom:6px; font-size:12px; color:var(--muted)}
+  .dm-from{color:var(--txt); font-weight:700}
+  .dm-body{font-size:14px; white-space:pre-wrap; word-break:break-word}
+  .dm-foot{margin-top:8px; display:flex; gap:8px}
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="logo">KAL<span>ID</span></div>
+    <div class="tagline">Inmortal · anónimo</div>
+  </div>
+  <div class="headerRight">
+    <span id="dmPill" class="pill hidden">✉ Privados<span id="dmBadge" class="badge hidden">0</span></span>
+    <div id="headerUser" class="pill">Sin identidad</div>
+  </div>
+</header>
+
+<main>
+  <!-- REGISTRO -->
+  <section id="registerView" class="card">
+    <h1>Inscríbete como un animal</h1>
+    <p class="sub">No pedimos nombre, correo ni contraseña. Tu identidad se genera al azar y queda guardada solo en este navegador. Eres absolutamente anónimo.</p>
+
+    <div class="banner">
+      🌍 Catálogo con cientos de animales reales y mitológicos + generador de identidad única.
+      Si tu animal no está, escríbelo tú mismo.
+    </div>
+
+    <div class="row" style="margin-bottom:14px">
+      <button id="btnRandom" class="ghost">🎲 Generar animal aleatorio</button>
+    </div>
+
+    <label style="font-size:13px;color:var(--muted);display:block;margin-bottom:6px">Tu animal</label>
+    <input id="animalInput" list="animalList" placeholder="Ej: Lobo, Pulpo, Fénix, Ajolote..." maxlength="40" autocomplete="off">
+    <datalist id="animalList"></datalist>
+
+    <div class="row" style="margin-top:16px">
+      <button id="btnRegister">Inscribirme como animal</button>
+    </div>
+    <div class="counter" id="capacityInfo"></div>
+  </section>
+
+  <!-- MURO -->
+  <section id="wallView" class="hidden">
+    <div class="card" style="margin-bottom:18px">
+      <div class="identity">
+        <div class="avatar" id="myAvatar">🦊</div>
+        <div>
+          <div class="name" id="myName">—</div>
+          <div class="meta" id="myMeta">Identidad anónima</div>
+        </div>
+        <button class="ghost" id="btnReroll" style="margin-left:auto">🎲 Cambiar animal</button>
+      </div>
+
+      <h2>Enviar mensaje público</h2>
+      <textarea id="msgInput" maxlength="500" placeholder="Escribe algo inmortal... (máx. 500 caracteres)"></textarea>
+      <div class="counter"><span id="charCount">0</span>/500</div>
+      <div class="row" style="margin-top:12px">
+        <button id="btnSend">Publicar</button>
+        <button class="ghost" id="btnRefresh">↻ Actualizar</button>
+        <button class="danger" id="btnLogout" style="margin-left:auto">Abandonar identidad</button>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <h2 style="margin:0">Muro público</h2>
+      <span class="pill" id="msgCount">0 mensajes</span>
+    </div>
+    <div id="messages"></div>
+  </section>
+</main>
+
+<!-- MODAL: redactar privado -->
+<div id="dmComposeOverlay" class="overlay hidden">
+  <div class="modal">
+    <h3>Mensaje privado</h3>
+    <div class="to">Para: <strong id="dmComposeTo">—</strong></div>
+    <textarea id="dmComposeText" maxlength="500" placeholder="Escribe tu mensaje privado..."></textarea>
+    <div class="row" style="margin-top:12px">
+      <button id="dmComposeSend">Enviar</button>
+      <button class="ghost" id="dmComposeCancel">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: bandeja de privados -->
+<div id="dmInboxOverlay" class="overlay hidden">
+  <div class="modal">
+    <h3>Mensajes privados</h3>
+    <div class="to">Solo visibles para tu identidad actual en este navegador.</div>
+    <div id="dmInboxList"></div>
+    <div class="row" style="margin-top:12px">
+      <button class="ghost" id="dmInboxClose">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   KALID · Inmortal
+   Almacenamiento: localStorage (simula servidor para 100k usuarios)
+   Los mensajes privados usan el mismo almacenamiento local, así que
+   solo se "entregan" si el destinatario usa el mismo navegador/dispositivo.
+   Para privacidad real entre dispositivos distintos: sustituir por API + base de datos.
+   ============================================================ */
+
+const STORE_MSGS = 'kalid_messages_v1';
+const STORE_ME   = 'kalid_identity_v1';
+const STORE_DMS  = 'kalid_dms_v1';
+const MAX_USERS  = 100000;
+const MAX_MSGS   = 5000; // límite local razonable; en servidor real se pagina
+
+/* ---------- Catálogo de animales (real + mitológico) ---------- */
+const ANIMALS = [
+  "León","Tigre","Leopardo","Jaguar","Lince","Puma","Guepardo","Pantera","Oso","Oso polar",
+  "Lobo","Zorro","Coyote","Chacal","Hiena","Mapache","Nutria","Comadreja","Hurón","Tejón",
+  "Elefante","Rinoceronte","Hipopótamo","Jirafa","Cebra","Caballo","Yegua","Poni","Burro","Mula",
+  "Camello","Dromedario","Llama","Alpaca","Vicuña","Guanaco","Bisonte","Búfalo","Yak","Buey",
+  "Vaca","Toro","Oveja","Cabra","Cerdo","Jabalí","Ciervo","Venado","Alce","Reno",
+  "Antílope","Gacela","Impala","Ñu","Canguro","Wallaby","Koala","Wombat","Oso hormiguero","Perezoso",
+  "Armadillo","Oso perezoso","Murciélago","Erizo","Topo","Conejo","Liebre","Ardilla","Ratón","Rata",
+  "Hámster","Cobaya","Chinchilla","Suricata","Mangosta","Fosa","Ornitorrinco","Equidna","Manatí","Dugongo",
+  "Ballena","Orca","Delfín","Marsopa","Foca","León marino","Morsa","Narval","Cachalote","Beluga",
+  "Mono","Chimpancé","Gorila","Orangután","Gibón","Babuino","Mandril","Lemur","Tarsero","Tití",
+  "Águila","Halcón","Búho","Lechuza","Cuervo","Buitre","Cóndor","Flamenco","Cisne","Pato",
+  "Ganso","Pavo real","Pavo","Gallina","Gallo","Faisán","Perdiz","Codorniz","Paloma","Tórtola",
+  "Loro","Guacamayo","Cacatúa","Periquito","Tucán","Colibrí","Martín pescador","Pingüino","Avestruz","Emú",
+  "Ñandú","Kiwi","Casuario","Albatros","Gaviota","Pelícano","Cormorán","Garza","Cigüeña","Grulla",
+  "Ibis","Espátula","Mirlo","Zorzal","Ruiseñor","Jilguero","Canario","Golondrina","Vencejo","Carpintero",
+  "Serpiente","Cobra","Víbora","Pitón","Boa","Anaconda","Mamba","Cocodrilo","Caimán","Lagarto",
+  "Iguana","Camaleón","Gecko","Dragón de Komodo","Tortuga","Galápago","Salamandra","Tritón","Rana","Sapo",
+  "Axolote","Cecilia",
+  "Tiburón","Tiburón martillo","Tiburón ballena","Pez espada","Pez martillo","Manta raya","Raya","Pez payaso","Pez globo","Pez ángel",
+  "Pez cirujano","Caballito de mar","Anguila","Morena","Salmón","Trucha","Atún","Bacalao","Sardina","Anchoa",
+  "Carpa","Dorada","Lubina","Piraña","Esturión","Pez gato","Pez volador","Pez luna","Pez martillo","Pez sierra",
+  "Pulpo","Calamar","Sepia","Medusa","Coral","Anémona","Estrella de mar","Erizo de mar","Pepino de mar","Cangrejo",
+  "Langosta","Camarón","Gamba","Cangrejo ermitaño","Cigarra de mar","Mariposa","Polilla","Abeja","Avispa","Avispón",
+  "Hormiga","Termita","Escarabajo","Mariquita","Libélula","Caballito del diablo","Grillo","Saltamontes","Mantis","Cucaracha",
+  "Mosca","Mosquito","Araña","Escorpión","Garrapata","Ácaro","Ciempiés","Milpiés","Caracol","Babosa",
+  "Lombriz","Oruga","Gusano","Sanguijuela","Cangrejo de río","Percebe","Mejillón","Ostra","Almeja","Vieira",
+  "Dragón","Fénix","Unicornio","Grifo","Quimera","Hidra","Basilisco","Kraken","Leviatán","Pegaso",
+  "Centauro","Minotauro","Esfinge","Cerbero","Fénix de hielo","Lobo feroz","Yeti","Bigfoot","Nessie","Manticora",
+  "Salamandra de fuego","Ave Fénix","Tigre blanco","Lobo ártico","Zorro de nueve colas","Kitsune","Tanuki","Qilin","Roc","Simurgh"
+];
+
+const ADJ = [
+  "Silencioso","Inmortal","Errante","Salvaje","Sereno","Voraz","Antiguo","Luminoso","Sombrío","Veloz",
+  "Sabio","Feroz","Esquivo","Nómada","Eterno","Oculto","Audaz","Gentil","Tempestuoso","Astral",
+  "Nocturno","Ancestral","Indómito","Serpentino","Alado","Dorado","Plateado","Carmesí","Pálido","Profundo",
+  "Remoto","Sagrado","Maldito","Despierto","Dormido","Invisible","Imparable","Curioso","Melancólico","Implacable"
+];
+
+const $ = id => document.getElementById(id);
+const rand = arr => arr[Math.floor(Math.random() * arr.length)];
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() :
+  'id-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10));
+
+function loadJSON(key, fallback){
+  try { return JSON.parse(localStorage.getItem(key)) ?? fallback; }
+  catch { return fallback; }
+}
+function saveJSON(key, val){ localStorage.setItem(key, JSON.stringify(val)); }
+
+function animalEmoji(name){
+  const n = name.toLowerCase();
+  const map = [
+    ["león","🦁"],["tigre","🐯"],["leopardo","🐆"],["jaguar","🐆"],["lobo","🐺"],["zorro","🦊"],
+    ["oso","🐻"],["oso polar","🐻‍❄️"],["panda","🐼"],["koala","🐨"],["elefante","🐘"],["rinoceronte","🦏"],
+    ["hipopótamo","🦛"],["jirafa","🦒"],["cebra","🦓"],["caballo","🐴"],["unicornio","🦄"],["vaca","🐮"],
+    ["toro","🐂"],["buey","🐂"],["oveja","🐑"],["cabra","🐐"],["cerdo","🐷"],["jabalí","🐗"],
+    ["ciervo","🦌"],["venado","🦌"],["alce","🫎"],["reno","🦌"],["camello","🐫"],["llama","🦙"],
+    ["alpaca","🦙"],["canguro","🦘"],["conejo","🐰"],["liebre","🐇"],["ardilla","🐿️"],["ratón","🐭"],
+    ["rata","🐀"],["hámster","🐹"],["murciélago","🦇"],["erizo","🦔"],["topo","🐀"],["suricata","🦫"],
+    ["nutria","🦦"],["mapache","🦝"],["tejón","🦡"],["hurón","🦡"],["ballena","🐋"],["orca","🐋"],
+    ["delfín","🐬"],["foca","🦭"],["morsa","🦭"],["tiburón","🦈"],["pulpo","🐙"],["calamar","🦑"],
+    ["cangrejo","🦀"],["langosta","🦞"],["camarón","🦐"],["medusa","🪼"],["coral","🪸"],["estrella de mar","⭐"],
+    ["pez","🐟"],["pez payaso","🐠"],["pez globo","🐡"],["tortuga","🐢"],["serpiente","🐍"],["cobra","🐍"],
+    ["lagarto","🦎"],["iguana","🦎"],["camaleón","🦎"],["cocodrilo","🐊"],["rana","🐸"],["sapo","🐸"],
+    ["axolote","🦎"],["águila","🦅"],["halcón","🦅"],["búho","🦉"],["lechuza","🦉"],["cuervo","🐦‍⬛"],
+    ["buitre","🦅"],["cóndor","🦅"],["flamenco","🦩"],["cisne","🦢"],["pato","🦆"],["ganso","🦢"],
+    ["pavo real","🦚"],["pavo","🦃"],["gallina","🐔"],["gallo","🐓"],["paloma","🕊️"],["loro","🦜"],
+    ["guacamayo","🦜"],["tucán","🦤"],["colibrí","🐦"],["pingüino","🐧"],["avestruz","🦤"],["kiwi","🥝"],
+    ["mariposa","🦋"],["abeja","🐝"],["avispa","🐝"],["hormiga","🐜"],["escarabajo","🪲"],["mariquita","🐞"],
+    ["libélula","🪰"],["grillo","🦗"],["saltamontes","🦗"],["araña","🕷️"],["escorpión","🦂"],["caracol","🐌"],
+    ["lombriz","🪱"],["dragón","🐉"],["fénix","🔥"],["grifo","🦅"],["quimera","🐉"],["kraken","🐙"],
+    ["leviatán","🐋"],["pegaso","🐴"],["centauro","🐴"],["minotauro","🐂"],["esfinge","🦁"],["cerbero","🐕"],
+    ["yeti","❄️"],["bigfoot","🦶"],["kitsune","🦊"],["qilin","🐉"],["simurgh","🦅"],["ave fénix","🔥"],
+    ["tigre blanco","🐯"],["lobo ártico","🐺"],["zorro de nueve colas","🦊"]
+  ];
+  for (const [k, e] of map){ if (n.includes(k)) return e; }
+  return "🐾";
+}
+
+/* ---------- Estado de usuarios (capacidad 100k) ---------- */
+function getUsers(){ return loadJSON('kalid_users_v1', []); }
+function saveUsers(u){ saveJSON('kalid_users_v1', u); }
+
+function registerUser(animal){
+  const users = getUsers();
+  if (users.length >= MAX_USERS) return { error: "KALID ha alcanzado su límite de 100.000 usuarios." };
+  const identity = {
+    id: uid(),
+    animal: animal.trim(),
+    adj: rand(ADJ),
+    num: Math.floor(Math.random()*9000)+1000,
+    createdAt: Date.now()
+  };
+  users.push(identity);
+  saveUsers(users);
+  return { identity };
+}
+
+function makeDisplayName(identity){
+  return `${identity.adj} ${identity.animal} #${identity.num}`;
+}
+
+/* ---------- Render muro ---------- */
+function renderIdentity(identity){
+  $("headerUser").textContent = makeDisplayName(identity);
+  $("myAvatar").textContent = animalEmoji(identity.animal);
+  $("myName").textContent = makeDisplayName(identity);
+  $("myMeta").textContent = `ID anónimo: ${identity.id.slice(0,8)}… · inscrito ${new Date(identity.createdAt).toLocaleDateString()}`;
+}
+
+function renderMessages(){
+  const msgs = loadJSON(STORE_MSGS, []);
+  const box = $("messages");
+  $("msgCount").textContent = `${msgs.length} mensaje${msgs.length===1?"":"s"}`;
+
+  if (!msgs.length){
+    box.innerHTML = `<div class="empty">Aún no hay mensajes. Sé el primero en dejar una huella inmortal 🐾</div>`;
+    return;
+  }
+
+  const me = loadJSON(STORE_ME, null);
+  box.innerHTML = "";
+  [...msgs].reverse().forEach(m => {
+    const div = document.createElement("div");
+    div.className = "msg";
+    const d = new Date(m.ts);
+    const time = d.toLocaleString();
+    const canDM = me && m.userId && m.userId !== me.id;
+    div.innerHTML = `
+      <div class="msg-head">
+        <div class="msg-avatar">${animalEmoji(m.animal)}</div>
+        <div class="msg-name">${escapeHTML(m.name)}</div>
+        <div class="msg-time">${time}</div>
+      </div>
+      <div class="msg-body">${escapeHTML(m.text)}</div>
+      <div class="msg-foot">
+        ${canDM ? `<button class="mini" data-act="dm">✉ Privado</button>` : ``}
+        <button class="mini" data-act="report">⚑ Reportar</button>
+      </div>
+    `;
+    div.querySelector('[data-act="report"]').addEventListener("click", () => {
+      alert("Gracias. Este mensaje ha sido marcado para revisión (simulado).");
+    });
+    const dmBtn = div.querySelector('[data-act="dm"]');
+    if (dmBtn){
+      dmBtn.addEventListener("click", () => openCompose(m.userId, m.name));
+    }
+    box.appendChild(div);
+  });
+}
+
+function escapeHTML(s){
+  return s.replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
+}
+
+/* ---------- Mensajes privados ---------- */
+function getDMs(){ return loadJSON(STORE_DMS, []); }
+function saveDMs(list){ saveJSON(STORE_DMS, list); }
+
+function myInbox(){
+  const me = loadJSON(STORE_ME, null);
+  if (!me) return [];
+  return getDMs().filter(d => d.toId === me.id).sort((a,b) => b.ts - a.ts);
+}
+
+function updateDMBadge(){
+  const me = loadJSON(STORE_ME, null);
+  if (!me){ $("dmPill").classList.add("hidden"); return; }
+  $("dmPill").classList.remove("hidden");
+  const unread = myInbox().filter(d => !d.read).length;
+  const badge = $("dmBadge");
+  if (unread > 0){
+    badge.textContent = unread;
+    badge.classList.remove("hidden");
+  } else {
+    badge.classList.add("hidden");
+  }
+}
+
+let composeTarget = null; // {id, name}
+function openCompose(toId, toName){
+  const me = loadJSON(STORE_ME, null);
+  if (!me){ alert("Debes inscribirte primero."); return; }
+  if (toId === me.id){ alert("No puedes enviarte un privado a ti mismo."); return; }
+  composeTarget = { id: toId, name: toName };
+  $("dmComposeTo").textContent = toName;
+  $("dmComposeText").value = "";
+  $("dmComposeOverlay").classList.remove("hidden");
+}
+
+function closeCompose(){
+  $("dmComposeOverlay").classList.add("hidden");
+  composeTarget = null;
+}
+
+function sendDM(){
+  const me = loadJSON(STORE_ME, null);
+  if (!me || !composeTarget) return;
+  const text = $("dmComposeText").value.trim();
+  if (!text) { alert("Escribe un mensaje."); return; }
+  const list = getDMs();
+  list.push({
+    id: uid(),
+    fromId: me.id,
+    fromName: makeDisplayName(me),
+    toId: composeTarget.id,
+    toName: composeTarget.name,
+    text: text.slice(0,500),
+    ts: Date.now(),
+    read: false
+  });
+  saveDMs(list);
+  closeCompose();
+  alert("Mensaje privado enviado. Solo será visible si el destinatario usa este mismo navegador/dispositivo.");
+}
+
+function renderInbox(){
+  const list = myInbox();
+  const box = $("dmInboxList");
+  if (!list.length){
+    box.innerHTML = `<div class="empty">No tienes mensajes privados.</div>`;
+    return;
+  }
+  box.innerHTML = "";
+  list.forEach(d => {
+    const div = document.createElement("div");
+    div.className = "dm" + (d.read ? "" : " unread");
+    const time = new Date(d.ts).toLocaleString();
+    div.innerHTML = `
+      <div class="dm-head"><span class="dm-from">${escapeHTML(d.fromName)}</span> · ${time}${d.read ? "" : " · nuevo"}</div>
+      <div class="dm-body">${escapeHTML(d.text)}</div>
+      <div class="dm-foot">
+        <button class="mini" data-act="reply">↩ Responder</button>
+      </div>
+    `;
+    div.querySelector('[data-act="reply"]').addEventListener("click", () => {
+      $("dmInboxOverlay").classList.add("hidden");
+      openCompose(d.fromId, d.fromName);
+    });
+    box.appendChild(div);
+  });
+  // marcar como leídos
+  const all = getDMs();
+  let changed = false;
+  all.forEach(d => {
+    const me = loadJSON(STORE_ME, null);
+    if (me && d.toId === me.id && !d.read){ d.read = true; changed = true; }
+  });
+  if (changed) saveDMs(all);
+  updateDMBadge();
+}
+
+/* ---------- Flujo ---------- */
+function showWall(identity){
+  $("registerView").classList.add("hidden");
+  $("wallView").classList.remove("hidden");
+  renderIdentity(identity);
+  renderMessages();
+  updateDMBadge();
+}
+
+function showRegister(){
+  $("wallView").classList.add("hidden");
+  $("registerView").classList.remove("hidden");
+  $("headerUser").textContent = "Sin identidad";
+  $("dmPill").classList.add("hidden");
+  updateCapacity();
+}
+
+function updateCapacity(){
+  const users = getUsers();
+  $("capacityInfo").textContent =
+    `Usuarios inscritos: ${users.length.toLocaleString()} / ${MAX_USERS.toLocaleString()}`;
+}
+
+ANIMALS.forEach(a => {
+  const opt = document.createElement("option");
+  opt.value = a;
+  $("animalList").appendChild(opt);
+});
+
+/* ---------- Eventos ---------- */
+$("btnRandom").addEventListener("click", () => {
+  $("animalInput").value = rand(ANIMALS);
+});
+
+$("btnRegister").addEventListener("click", () => {
+  let animal = $("animalInput").value.trim();
+  if (!animal){
+    animal = rand(ANIMALS);
+    $("animalInput").value = animal;
+  }
+  if (animal.length > 40){
+    alert("El nombre del animal es demasiado largo (máx. 40).");
+    return;
+  }
+  const { identity, error } = registerUser(animal);
+  if (error){ alert(error); return; }
+  saveJSON(STORE_ME, identity);
+  showWall(identity);
+});
+
+$("btnReroll").addEventListener("click", () => {
+  const me = loadJSON(STORE_ME, null);
+  if (!me) return;
+  me.animal = rand(ANIMALS);
+  me.adj = rand(ADJ);
+  me.num = Math.floor(Math.random()*9000)+1000;
+  saveJSON(STORE_ME, me);
+  renderIdentity(me);
+});
+
+$("btnLogout").addEventListener("click", () => {
+  if (!confirm("¿Abandonar tu identidad? Tu animal se perderá en este navegador (los mensajes quedan).")) return;
+  localStorage.removeItem(STORE_ME);
+  showRegister();
+});
+
+$("btnSend").addEventListener("click", () => {
+  const me = loadJSON(STORE_ME, null);
+  if (!me){ alert("Debes inscribirte primero."); return; }
+  const text = $("msgInput").value.trim();
+  if (!text){ alert("Escribe un mensaje."); return; }
+  const msgs = loadJSON(STORE_MSGS, []);
+  if (msgs.length >= MAX_MSGS){
+    alert("El muro está lleno en este dispositivo. En producción se paginaría en servidor.");
+    return;
+  }
+  msgs.push({
+    id: uid(),
+    userId: me.id,
+    name: makeDisplayName(me),
+    animal: me.animal,
+    text: text.slice(0,500),
+    ts: Date.now()
+  });
+  saveJSON(STORE_MSGS, msgs);
+  $("msgInput").value = "";
+  $("charCount").textContent = "0";
+  renderMessages();
+});
+
+$("btnRefresh").addEventListener("click", renderMessages);
+
+$("msgInput").addEventListener("input", e => {
+  $("charCount").textContent = e.target.value.length;
+});
+
+/* ---------- Eventos: mensajes privados ---------- */
+$("dmPill").addEventListener("click", () => {
+  renderInbox();
+  $("dmInboxOverlay").classList.remove("hidden");
+});
+$("dmInboxClose").addEventListener("click", () => {
+  $("dmInboxOverlay").classList.add("hidden");
+});
+$("dmComposeSend").addEventListener("click", sendDM);
+$("dmComposeCancel").addEventListener("click", closeCompose);
+
+/* ---------- Sincronización entre pestañas ---------- */
+window.addEventListener("storage", e => {
+  if (e.key === STORE_MSGS) renderMessages();
+  if (e.key === 'kalid_users_v1') updateCapacity();
+  if (e.key === STORE_DMS) updateDMBadge();
+});
+
+/* ---------- Inicialización ---------- */
+(function init(){
+  const me = loadJSON(STORE_ME, null);
+  if (me) showWall(me);
+  else showRegister();
+})();
+</script>
+</body>
+</html>
